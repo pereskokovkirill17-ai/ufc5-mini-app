@@ -4,55 +4,128 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UFC 5 Mini App</title>
+<title>UFC 5 Mini App 3D</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;padding:12px;
- background:#101116;color:white;
+ margin:0;
+ padding:12px;
+ background:#101116;
+ color:white;
  font-family:Arial,sans-serif;
 }
+
 main{max-width:850px;margin:auto}
+
 h1{text-align:center;color:#e53935}
+
 .panel{
- background:#202630;border-radius:15px;
- padding:15px;margin:12px 0;
+ background:#202630;
+ border-radius:15px;
+ padding:15px;
+ margin:12px 0;
 }
+
 select,button{
- width:100%;padding:13px;border:0;
- border-radius:9px;margin:5px 0;
+ width:100%;
+ padding:13px;
+ border:0;
+ border-radius:9px;
+ margin:5px 0;
  font-size:15px;
 }
+
 select{background:#343d49;color:white}
-button{background:#e53935;color:white;font-weight:bold}
+
+button{
+ background:#e53935;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button:active{transform:scale(.98)}
+
 .secondary{background:#343d49}
 .hidden{display:none}
+
 .fighters{
- display:grid;grid-template-columns:1fr 1fr;
- gap:12px;text-align:center
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ text-align:center;
 }
-.health{height:11px;background:#444;border-radius:9px;overflow:hidden}
-.health span{display:block;height:100%;background:#4caf50;width:100%}
+
+.health{
+ height:11px;
+ background:#444;
+ border-radius:9px;
+ overflow:hidden;
+}
+
+.health span{
+ display:block;
+ height:100%;
+ background:#4caf50;
+ width:100%;
+ transition:width .2s;
+}
+
 .stamina span{background:#e8b83f}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.log{height:100px;overflow:auto;font-size:13px}
-canvas{
- width:100%;display:block;
+
+.actions{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:7px;
+}
+
+.log{
+ height:100px;
+ overflow:auto;
+ font-size:13px;
+}
+
+#arena{
+ width:100%;
+ height:420px;
+ display:block;
  border-radius:12px;
  background:#161b25;
  border:2px solid #444;
+ overflow:hidden;
  touch-action:manipulation;
 }
-.status{text-align:center;font-weight:bold;color:#ffcf56}
+
+#arena canvas{
+ width:100%;
+ height:100%;
+ display:block;
+}
+
+.status{
+ text-align:center;
+ font-weight:bold;
+ color:#ffcf56;
+}
+
+@media(max-width:450px){
+ #arena{height:340px}
+ h1{font-size:25px}
+}
 </style>
 </head>
+
 <body>
 <main>
 
 <h1>🥊 UFC 5</h1>
 
 <div class="panel" id="setup">
+
 <h3>Выбери вес</h3>
+
 <select id="weight" onchange="fill()">
 <option value="light">Лёгкий вес</option>
 <option value="feather">Полулёгкий вес</option>
@@ -66,50 +139,72 @@ canvas{
 <select id="opponent"></select>
 
 <button onclick="start()">НАЧАТЬ БОЙ</button>
+
 </div>
 
 <div id="game" class="hidden">
 
 <div class="panel">
+
 <div class="fighters">
+
 <div>
 <h3 id="youName"></h3>
 ❤️ <span id="youHPText">100</span>
 <div class="health"><span id="youHP"></span></div>
+
 ⚡ <span id="youSTText">100</span>
 <div class="health stamina"><span id="youST"></span></div>
 </div>
+
 <div>
 <h3 id="cpuName"></h3>
 ❤️ <span id="cpuHPText">100</span>
 <div class="health"><span id="cpuHP"></span></div>
+
 ⚡ <span id="cpuSTText">100</span>
 <div class="health stamina"><span id="cpuST"></span></div>
 </div>
+
 </div>
 </div>
 
 <div class="panel" style="padding:6px">
-<canvas id="arena" width="900" height="500"></canvas>
+
+<div id="arena"></div>
+
 <div class="status" id="status">Раунд 1</div>
+
 </div>
 
 <div class="panel">
+
 <h3>Твои действия</h3>
+
 <div class="actions">
+
 <button onclick="move('punch')">👊 Удар рукой</button>
 <button onclick="move('kick')">🦵 Удар ногой</button>
+
 <button class="secondary" onclick="move('block')">🛡️ Блок</button>
 <button class="secondary" onclick="move('takedown')">🤼 Тейкдаун</button>
+
 <button class="secondary" onclick="move('ground')">⬇️ Партер</button>
 <button class="secondary" onclick="move('recover')">💨 Передышка</button>
+
 </div>
 </div>
 
 <div class="panel">
+
 <h3>Ход боя</h3>
+
 <div class="log" id="log"></div>
-<button class="secondary" onclick="location.reload()">Новое сражение</button>
+
+<button class="secondary" onclick="location.reload()">
+Новое сражение
+</button>
+
 </div>
 </div>
 </main>
@@ -119,434 +214,859 @@ const $=id=>document.getElementById(id);
 
 const roster={
 light:[
-"Ислам Махачев","Илия Топурия",
-"Арман Царукян","Чарльз Оливейра",
-"Макс Холлоуэй","Джастин Гейджи",
-"Пэдди Пимблетт","Рафаэль Физиев"
+"Ислам Махачев",
+"Илия Топурия",
+"Арман Царукян",
+"Чарльз Оливейра",
+"Макс Холлоуэй",
+"Джастин Гейджи",
+"Пэдди Пимблетт",
+"Рафаэль Физиев"
 ],
+
 feather:[
-"Александр Волкановски","Мовсар Евлоев",
-"Диего Лопес","Алджамейн Стерлинг",
-"Арнольд Аллен","Пэт Сабатини",
+"Александр Волкановски",
+"Мовсар Евлоев",
+"Илия Топурия",
+"Диего Лопес",
+"Алджамейн Стерлинг",
+"Арнольд Аллен",
+"Пэт Сабатини",
 "Натаниэль Вуд"
 ],
+
 welter:[
-"Ислам Махачев","Джек Делла Маддалена",
-"Белал Мухаммад","Леон Эдвардс",
-"Камару Усман","Шон Брэди",
-"Иэн Гэрри","Карлос Пратес"
+"Ислам Махачев",
+"Джек Делла Маддалена",
+"Белал Мухаммад",
+"Леон Эдвардс",
+"Камару Усман",
+"Шон Брэди",
+"Иэн Гэрри",
+"Карлос Пратес"
 ]
 };
 
-let you,cpu,round=1,over=false;
-let ground=false,turn=0;
-let animation={
-you:"idle",cpu:"idle",
-youTime:0,cpuTime:0,
-message:"БОЙ НАЧИНАЕТСЯ!"
-};
+let you,cpu;
+let round=1;
+let over=false;
+let ground=false;
+let turn=0;
 
 function fill(){
+
 let names=roster[$("weight").value];
+
 $("fighter").innerHTML="";
 $("opponent").innerHTML="";
+
 names.forEach((n,i)=>{
-$("fighter").add(new Option(n,i));
-$("opponent").add(new Option(n,i));
+ $("fighter").add(new Option(n,i));
+ $("opponent").add(new Option(n,i));
 });
-if(names.length>1)$("opponent").selectedIndex=1;
+
+if(names.length>1){
+ $("opponent").selectedIndex=1;
 }
+
+}
+
 fill();
 
 function create(name){
-return {name,hp:100,st:100,block:false};
+return {
+ name,
+ hp:100,
+ st:100,
+ block:false
+};
 }
 
 function say(t){
+
 let p=document.createElement("p");
 p.textContent=t;
+
 $("log").prepend(p);
+
 }
 
 function start(){
+
 let names=roster[$("weight").value];
+
 let a=+$("fighter").value;
 let b=+$("opponent").value;
 
 if(a===b){
-alert("Выбери другого бойца");
-return;
+ alert("Выбери другого бойца");
+ return;
 }
 
 you=create(names[a]);
 cpu=create(names[b]);
-round=1;turn=0;over=false;ground=false;
 
-animation.you="idle";
-animation.cpu="idle";
-animation.youTime=0;
-animation.cpuTime=0;
+round=1;
+turn=0;
+over=false;
+ground=false;
 
 $("youName").textContent=you.name;
 $("cpuName").textContent=cpu.name;
+
 $("setup").classList.add("hidden");
 $("game").classList.remove("hidden");
+
 $("log").innerHTML="";
 $("status").textContent="Раунд 1";
 
+if(window.set3DFighters){
+ window.set3DFighters(you.name,cpu.name);
+}
+
 say("Бой начался!");
+
 update();
+
 }
 
 function update(){
+
 $("youHP").style.width=you.hp+"%";
 $("cpuHP").style.width=cpu.hp+"%";
+
 $("youST").style.width=you.st+"%";
 $("cpuST").style.width=cpu.st+"%";
 
 $("youHPText").textContent=Math.ceil(you.hp);
 $("cpuHPText").textContent=Math.ceil(cpu.hp);
+
 $("youSTText").textContent=Math.ceil(you.st);
 $("cpuSTText").textContent=Math.ceil(cpu.st);
+
 }
 
 function damage(target,n){
-target.hp=Math.max(0,target.hp-n);
-}
 
-function finish(){
-if(you.hp<=0||cpu.hp<=0){
-over=true;
-$("status").textContent=you.hp<=0?
-"КОМПЬЮТЕР ПОБЕДИЛ!":"🏆 ТЫ ПОБЕДИЛ!";
-say("Бой окончен!");
-return true;
-}
-return false;
+target.hp=Math.max(0,target.hp-n);
+
 }
 
 function animate(who,action){
-animation[who]=action;
-animation[who+"Time"]=performance.now();
+
+if(window.set3DAction){
+ window.set3DAction(who,action);
+}
+
+}
+
+function finish(){
+
+if(you.hp<=0||cpu.hp<=0){
+
+over=true;
+
+$("status").textContent=
+you.hp<=0?
+"КОМПЬЮТЕР ПОБЕДИЛ!":
+"🏆 ТЫ ПОБЕДИЛ!";
+
+say("Бой окончен!");
+
+return true;
+
+}
+
+return false;
+
 }
 
 function move(action){
+
 if(over)return;
 
 let costs={
-punch:10,kick:17,block:5,
-takedown:20,ground:13,recover:0
+punch:10,
+kick:17,
+block:5,
+takedown:20,
+ground:13,
+recover:0
 };
 
 if(you.st<costs[action]){
-say("Мало выносливости!");
-return;
+ say("Мало выносливости!");
+ return;
 }
 
 you.st-=costs[action];
+
 animate("you",action);
 
 if(action==="punch"){
+
 let d=Math.random()*9+7;
+
 if(cpu.block)d*=0.3;
+
 damage(cpu,d);
 cpu.block=false;
+
 say("Ты ударил рукой!");
+
 }
 
 if(action==="kick"){
+
 let d=Math.random()*12+8;
+
 if(cpu.block)d*=0.3;
+
 damage(cpu,d);
 cpu.block=false;
+
 say("Ты ударил ногой!");
+
 }
 
 if(action==="block"){
+
 you.block=true;
+
 say("Ты поставил блок!");
+
 }
 
 if(action==="takedown"){
+
 if(Math.random()<0.7){
+
 ground=true;
+
 animate("cpu","fall");
+
 say("Ты перевёл соперника в партер!");
+
 }else{
+
 say("Соперник защитился!");
+
 }
+
 }
 
 if(action==="ground"){
+
 if(ground){
+
 damage(cpu,Math.random()*10+6);
+
 animate("cpu","ground");
+
 say("Ты контролируешь соперника!");
+
 }else{
+
 say("Сначала проведи тейкдаун!");
+
 }
+
 }
 
 if(action==="recover"){
+
 you.st=Math.min(100,you.st+30);
+
 say("Ты восстановил выносливость!");
+
 }
 
-if(finish()){update();return;}
+if(finish()){
+ update();
+ return;
+}
 
 computer();
 
-if(finish()){update();return;}
+if(finish()){
+ update();
+ return;
+}
 
 you.st=Math.min(100,you.st+4);
 cpu.st=Math.min(100,cpu.st+5);
+
 turn++;
 
 if(turn%8===0){
+
 round++;
+
 if(round>3){
+
 over=true;
-$("status").textContent=you.hp>cpu.hp?
-"🏆 ПОБЕДА ПО ОЧКАМ!":"КОМПЬЮТЕР ПОБЕДИЛ ПО ОЧКАМ!";
+
+$("status").textContent=
+you.hp>cpu.hp?
+"🏆 ПОБЕДА ПО ОЧКАМ!":
+"КОМПЬЮТЕР ПОБЕДИЛ ПО ОЧКАМ!";
+
+say("Бой окончен!");
+
 }else{
+
 $("status").textContent="Раунд "+round;
+
 }
+
 }
 
 update();
+
 }
 
 function computer(){
+
 let r=Math.random();
 
 if(cpu.st<25){
+
 cpu.st=Math.min(100,cpu.st+20);
+
 animate("cpu","recover");
+
 say("Компьютер отдыхает!");
+
 return;
+
 }
 
 if(r<0.25){
+
 cpu.block=true;
+
 animate("cpu","block");
+
 say("Компьютер блокирует!");
+
 }else if(r<0.5){
+
 let d=Math.random()*8+5;
+
 if(you.block)d*=0.3;
+
 damage(you,d);
+
 animate("cpu","punch");
+
 say("Компьютер ударил рукой!");
+
 }else if(r<0.75){
+
 let d=Math.random()*12+5;
+
 if(you.block)d*=0.3;
+
 damage(you,d);
+
 animate("cpu","kick");
+
 say("Компьютер ударил ногой!");
+
 }else{
+
 ground=true;
+
 damage(you,5);
+
 animate("you","fall");
 animate("cpu","takedown");
+
 say("Компьютер провёл тейкдаун!");
+
 }
 
 if(you.block)you.block=false;
+
+}
+</script>
+
+<script type="module">
+
+import * as THREE from
+"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+const arena=document.getElementById("arena");
+
+const scene=new THREE.Scene();
+
+scene.background=new THREE.Color("#151b27");
+scene.fog=new THREE.Fog("#151b27",9,22);
+
+const camera=new THREE.PerspectiveCamera(
+42,
+arena.clientWidth/arena.clientHeight,
+0.1,
+100
+);
+
+camera.position.set(0,5.2,10.5);
+camera.lookAt(0,1.5,0);
+
+const renderer=new THREE.WebGLRenderer({
+antialias:true,
+alpha:false
+});
+
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(arena.clientWidth,arena.clientHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+arena.appendChild(renderer.domElement);
+
+scene.add(
+new THREE.HemisphereLight(0xffffff,0x30384b,2)
+);
+
+const light=new THREE.DirectionalLight(0xffffff,3);
+
+light.position.set(-4,8,5);
+light.castShadow=true;
+
+scene.add(light);
+
+const spot=new THREE.PointLight(0xffdca0,35,15);
+
+spot.position.set(0,7,1);
+scene.add(spot);
+
+function material(color,roughness=0.75){
+
+return new THREE.MeshStandardMaterial({
+color,
+roughness
+});
+
 }
 
-// ВИЗУАЛЬНАЯ АРЕНА
+const skin=material("#b98262");
+const darkSkin=material("#a66f54");
+const black=material("#17191e");
+const white=material("#eeeeee");
+const red=material("#d82935");
+const blue=material("#246bd1");
+const gold=material("#d6aa48");
 
-const canvas=$("arena");
-const ctx=canvas.getContext("2d");
+function addBox(parent,x,y,z,sx,sy,sz,mat){
 
-function line(x1,y1,x2,y2,width,color){
-ctx.beginPath();
-ctx.moveTo(x1,y1);
-ctx.lineTo(x2,y2);
-ctx.lineWidth=width;
-ctx.lineCap="round";
-ctx.strokeStyle=color;
-ctx.stroke();
+const mesh=new THREE.Mesh(
+new THREE.BoxGeometry(sx,sy,sz),
+mat
+);
+
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+
+parent.add(mesh);
+
+return mesh;
+
 }
 
-function circle(x,y,r,color){
-ctx.beginPath();
-ctx.arc(x,y,r,0,Math.PI*2);
-ctx.fillStyle=color;
-ctx.fill();
+function addSphere(parent,x,y,z,sx,sy,sz,mat){
+
+const mesh=new THREE.Mesh(
+new THREE.SphereGeometry(1,24,18),
+mat
+);
+
+mesh.position.set(x,y,z);
+mesh.scale.set(sx,sy,sz);
+mesh.castShadow=true;
+
+parent.add(mesh);
+
+return mesh;
+
 }
 
-function fighterModel(x,action,t,color,flip){
-let motion=Math.sin(t*0.012);
-let punch=action==="punch"?
-Math.sin(Math.min(1,t/230)*Math.PI):0;
-let kick=action==="kick"?
-Math.sin(Math.min(1,t/270)*Math.PI):0;
-let block=action==="block"||action==="blockPose";
-let fall=action==="fall"||action==="ground";
-let takedown=action==="takedown";
+function addLimb(parent,a,b,r,mat){
 
-ctx.save();
-ctx.translate(x,0);
-ctx.scale(flip?-1:1,1);
+const start=new THREE.Vector3(...a);
+const end=new THREE.Vector3(...b);
 
-// Тень
-ctx.fillStyle="rgba(0,0,0,.35)";
-ctx.beginPath();
-ctx.ellipse(0,435,85,16,0,0,Math.PI*2);
-ctx.fill();
+const direction=new THREE.Vector3().subVectors(end,start);
 
-if(fall){
-ctx.translate(0,100);
-ctx.rotate(-0.15);
+const mesh=new THREE.Mesh(
+new THREE.CapsuleGeometry(r,direction.length(),5,10),
+mat
+);
+
+mesh.position.copy(start).add(end).multiplyScalar(0.5);
+
+mesh.quaternion.setFromUnitVectors(
+new THREE.Vector3(0,1,0),
+direction.normalize()
+);
+
+mesh.castShadow=true;
+
+parent.add(mesh);
+
+return mesh;
+
 }
+
+function makeFighter(name,x,shortsColor,isIslam){
+
+const root=new THREE.Group();
+
+root.position.x=x;
+
+scene.add(root);
+
+const body=new THREE.Group();
+
+root.add(body);
 
 // Ноги
-let legY=kick?-35:0;
-line(-20,335, -34+(kick?25:motion*4),420,24,color);
-line(20,335,35+legY,420+(kick?-25:0),24,color);
-line(-34,420,-60,430,18,"#222");
-line(35+legY,420,65+(kick?65:0),430+(kick?-25:0),18,"#222");
 
-// Туловище
-let grad=ctx.createLinearGradient(-40,180,40,340);
-grad.addColorStop(0,color);
-grad.addColorStop(1,"#171a20");
-ctx.fillStyle=grad;
-ctx.beginPath();
-ctx.moveTo(-37,190);
-ctx.lineTo(35,190);
-ctx.lineTo(32,325);
-ctx.lineTo(-30,325);
-ctx.closePath();
-ctx.fill();
+addLimb(body,[-0.22,1.05,0],[-0.28,0.35,0],0.14,skin);
+addLimb(body,[0.22,1.05,0],[0.28,0.35,0],0.14,skin);
+
+addBox(body,-0.28,0.22,0.09,0.32,0.15,0.48,black);
+addBox(body,0.28,0.22,0.09,0.32,0.15,0.48,black);
 
 // Шорты
-ctx.fillStyle="#151923";
-ctx.fillRect(-34,300,68,45);
-ctx.fillStyle=color;
-ctx.fillRect(-34,300,68,6);
 
-// Голова
-circle(0,155+motion*2,28,"#bd8667");
-circle(0,143+motion*2,27,"#26252a");
-ctx.fillStyle="#222";
-ctx.fillRect(-22,153,44,7);
+addBox(body,0,1.12,0,0.76,0.48,0.42,shortsColor);
+addBox(body,0,1.34,0,0.78,0.09,0.44,gold);
 
-// Руки
-let armX=45,armY=235;
-let punchX=armX+(punch*95);
-let punchY=armY-punch*12;
+// Корпус
 
-if(block){
-line(-35,205,-65,155,18,color);
-line(-65,155,-15,175,16,color);
-line(35,205,65,155,18,color);
-line(65,155,15,175,16,color);
-circle(-15,175,13,"#171a20");
-circle(15,175,13,"#171a20");
+addSphere(body,0,1.83,0,0.43,0.68,0.27,skin);
+addSphere(body,0,1.48,0,0.37,0.28,0.25,skin);
+
+// Плечи
+
+addSphere(body,-0.48,2.18,0,0.22,0.23,0.23,skin);
+addSphere(body,0.48,2.18,0,0.22,0.23,0.23,skin);
+
+// Левая рука
+
+const leftArm=new THREE.Group();
+
+leftArm.position.set(-0.49,2.15,0);
+
+body.add(leftArm);
+
+addLimb(leftArm,[0,0,0],[-0.08,-0.42,0.02],0.13,skin);
+
+addLimb(leftArm,[-0.08,-0.42,0.02],[-0.02,-0.72,0.12],0.105,skin);
+
+addSphere(leftArm,-0.02,-0.76,0.13,0.14,0.13,0.13,black);
+
+// Правая рука
+
+const rightArm=new THREE.Group();
+
+rightArm.position.set(0.49,2.15,0);
+
+body.add(rightArm);
+
+addLimb(rightArm,[0,0,0],[0.08,-0.42,0.02],0.13,skin);
+
+addLimb(rightArm,[0.08,-0.42,0.02],[0.02,-0.72,0.12],0.105,skin);
+
+addSphere(rightArm,0.02,-0.76,0.13,0.14,0.13,0.13,black);
+
+// Шея и голова
+
+addLimb(body,[0,2.25,0],[0,2.48,0],0.15,skin);
+
+addSphere(body,0,2.72,0,0.29,0.36,0.27,skin);
+
+// Волосы
+
+addSphere(body,0,2.94,-0.015,0.29,0.16,0.27,black);
+
+// Борода
+
+addSphere(body,0,2.49,0.17,0.22,0.16,0.13,black);
+
+// Брови и глаза
+
+addBox(body,-0.12,2.78,0.245,0.09,0.035,0.025,black);
+addBox(body,0.12,2.78,0.245,0.09,0.035,0.025,black);
+
+addSphere(body,-0.11,2.73,0.25,0.035,0.025,0.025,white);
+addSphere(body,0.11,2.73,0.25,0.035,0.025,0.025,white);
+
+// Детали экипировки
+
+if(isIslam){
+
+addBox(body,0,1.56,0.27,0.38,0.09,0.025,black);
+
 }else{
-line(-35,205,-60,260,19,color);
-line(-60,260,-48,290,17,color);
-line(35,205,punch?punchX:55,240,19,color);
-line(punch?punchX:55,240,punch?punchX:65,punch?punchY:285,17,color);
-circle(punch?punchX:65,punch?punchY:285,14,"#171a20");
-circle(-48,290,14,"#171a20");
+
+addBox(body,0,1.56,0.27,0.38,0.09,0.025,blue);
+
+addSphere(body,-0.29,1.85,0.15,0.07,0.17,0.035,darkSkin);
+
+addSphere(body,0.29,1.85,0.15,0.07,0.17,0.035,darkSkin);
+
 }
 
-// Свет
-ctx.fillStyle="rgba(255,255,255,.09)";
-ctx.beginPath();
-ctx.ellipse(-10,245,10,60,0,0,Math.PI*2);
-ctx.fill();
+return {
+root,
+body,
+leftArm,
+rightArm,
+action:"idle",
+started:0,
+isIslam
+};
 
-ctx.restore();
 }
 
-function drawArena(){
-ctx.clearRect(0,0,900,500);
+// Пол октагона
 
-// Задний фон
-let bg=ctx.createLinearGradient(0,0,0,500);
-bg.addColorStop(0,"#242b39");
-bg.addColorStop(1,"#090b10");
-ctx.fillStyle=bg;
-ctx.fillRect(0,0,900,500);
+const floor=new THREE.Mesh(
+new THREE.CylinderGeometry(4.5,4.5,0.16,8),
+material("#333c4b")
+);
 
-// Прожекторы
-for(let x of [140,450,760]){
-let g=ctx.createRadialGradient(x,20,5,x,170,180);
-g.addColorStop(0,"rgba(255,255,220,.25)");
-g.addColorStop(1,"rgba(255,255,220,0)");
-ctx.fillStyle=g;
-ctx.fillRect(x-180,0,360,350);
+floor.rotation.y=Math.PI/8;
+floor.position.y=-0.1;
+floor.receiveShadow=true;
+
+scene.add(floor);
+
+// Центральная площадка
+
+const inner=new THREE.Mesh(
+new THREE.CircleGeometry(3.8,8),
+material("#555e6d")
+);
+
+inner.rotation.x=-Math.PI/2;
+inner.position.y=0;
+
+scene.add(inner);
+
+// Круг на полу
+
+const ring=new THREE.Mesh(
+new THREE.RingGeometry(2.1,2.15,80),
+new THREE.MeshBasicMaterial({
+color:"#d4d7dc",
+side:THREE.DoubleSide
+})
+);
+
+ring.rotation.x=-Math.PI/2;
+ring.position.y=0.015;
+
+scene.add(ring);
+
+// Ограждение
+
+for(let i=0;i<8;i++){
+
+const angle=i*Math.PI/4;
+
+const post=new THREE.Mesh(
+new THREE.CylinderGeometry(0.045,0.045,3.2,10),
+material("#aab2c0")
+);
+
+post.position.set(
+Math.cos(angle)*4.2,
+1.5,
+Math.sin(angle)*4.2
+);
+
+scene.add(post);
+
 }
 
-// Сетка октагона
-ctx.strokeStyle="#7e8795";
-ctx.lineWidth=5;
-ctx.strokeRect(45,65,810,365);
+// Надпись UFC
 
-ctx.strokeStyle="rgba(180,190,205,.25)";
-ctx.lineWidth=2;
-for(let x=55;x<850;x+=25){
-line(x,70,x,425,1,"rgba(160,170,190,.18)");
-}
-for(let y=80;y<430;y+=25){
-line(45,y,855,y,1,"rgba(160,170,190,.18)");
-}
+const textCanvas=document.createElement("canvas");
 
-// Пол
-ctx.fillStyle="#303744";
-ctx.beginPath();
-ctx.moveTo(45,330);
-ctx.lineTo(855,330);
-ctx.lineTo(855,430);
-ctx.lineTo(45,430);
-ctx.fill();
+textCanvas.width=512;
+textCanvas.height=128;
 
-// Разметка
-ctx.strokeStyle="#a5a9b0";
-ctx.lineWidth=3;
-ctx.beginPath();
-ctx.ellipse(450,380,260,48,0,0,Math.PI*2);
-ctx.stroke();
+const tctx=textCanvas.getContext("2d");
 
-ctx.fillStyle="#fff";
-ctx.font="bold 19px Arial";
-ctx.textAlign="center";
-ctx.fillText("UFC 5",450,385);
+tctx.fillStyle="#ffffff";
+tctx.font="bold 80px Arial";
+tctx.textAlign="center";
 
-// Бойцы
-if(you&&cpu){
-let now=performance.now();
-let yt=now-animation.youTime;
-let ct=now-animation.cpuTime;
+tctx.fillText("UFC 5",256,90);
 
-let ya=yt<550?animation.you:
-(you.block?"blockPose":"idle");
+const textTexture=new THREE.CanvasTexture(textCanvas);
 
-let ca=ct<550?animation.cpu:
-(cpu.block?"blockPose":"idle");
+const sign=new THREE.Mesh(
+new THREE.PlaneGeometry(2.2,0.55),
+new THREE.MeshBasicMaterial({
+map:textTexture,
+transparent:true
+})
+);
 
-fighterModel(310,ya,yt,"#e53935",false);
-fighterModel(590,ca,ct,"#2879d0",true);
-}else{
-fighterModel(310,"idle",0,"#e53935",false);
-fighterModel(590,"idle",0,"#2879d0",true);
+sign.rotation.x=-Math.PI/2;
+sign.position.set(0,0.025,0);
+
+scene.add(sign);
+
+// Создание бойцов
+
+let fighters={};
+
+window.set3DFighters=(youName,cpuName)=>{
+
+if(fighters.you){
+scene.remove(fighters.you.root);
 }
 
-// Верхняя надпись
-ctx.fillStyle="#fff";
-ctx.font="bold 22px Arial";
-ctx.fillText("OCTAGON",450,38);
+if(fighters.cpu){
+scene.remove(fighters.cpu.root);
 }
 
-function loop(){
-drawArena();
-requestAnimationFrame(loop);
+const islamYou=youName.includes("Ислам");
+const islamCpu=cpuName.includes("Ислам");
+
+fighters={
+
+you:makeFighter(
+youName,-1.45,islamYou?red:blue,islamYou
+),
+
+cpu:makeFighter(
+cpuName,1.45,islamCpu?red:blue,islamCpu
+)
+
+};
+
+fighters.you.root.rotation.y=0.35;
+fighters.cpu.root.rotation.y=Math.PI-0.35;
+
+};
+
+// Анимации
+
+window.set3DAction=(who,action)=>{
+
+if(fighters[who]){
+
+fighters[who].action=action;
+fighters[who].started=performance.now();
+
 }
 
-requestAnimationFrame(loop);
+};
+
+function animateFighter(f,now){
+
+const elapsed=(now-f.started)/1000;
+
+const active=elapsed<0.55;
+
+const action=active?f.action:"idle";
+
+f.body.position.y=
+0.025*Math.sin(now*0.004+(f.isIslam?0:1));
+
+f.leftArm.rotation.set(0,0,0);
+f.rightArm.rotation.set(0,0,0);
+f.body.rotation.set(0,0,0);
+
+if(action==="punch"){
+
+const v=Math.sin(Math.min(elapsed/0.55,1)*Math.PI);
+
+f.rightArm.rotation.z=-1.7*v;
+f.body.rotation.y=-0.2*v;
+
+}
+
+if(action==="kick"){
+
+const v=Math.sin(Math.min(elapsed/0.55,1)*Math.PI);
+
+f.body.rotation.x=0.15*v;
+f.rightArm.rotation.z=-0.5*v;
+
+}
+
+if(action==="block"||action==="blockPose"){
+
+f.leftArm.rotation.z=1.1;
+f.rightArm.rotation.z=-1.1;
+
+}
+
+if(action==="fall"||action==="ground"){
+
+f.body.rotation.z=1.1;
+f.body.position.y=-0.5;
+
+}
+
+if(action==="takedown"){
+
+f.body.rotation.x=0.5;
+
+}
+
+if(action==="recover"){
+
+f.body.position.y=0.12*Math.sin(now*0.01);
+
+}
+
+}
+
+// Изменение размера
+
+function resize(){
+
+const w=arena.clientWidth;
+const h=arena.clientHeight;
+
+camera.aspect=w/h;
+camera.updateProjectionMatrix();
+
+renderer.setSize(w,h);
+
+}
+
+new ResizeObserver(resize).observe(arena);
+
+// Запуск рендера
+
+function render(now){
+
+if(fighters.you){
+animateFighter(fighters.you,now);
+}
+
+if(fighters.cpu){
+animateFighter(fighters.cpu,now);
+}
+
+renderer.render(scene,camera);
+
+requestAnimationFrame(render);
+
+}
+
+requestAnimationFrame(render);
+
 </script>
+
 </body>
 </html>
